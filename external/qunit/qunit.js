@@ -2634,10 +2634,109 @@ function applyUrlParams() {
 	} );
 }
 
+function buildUrlConfigDOM( container ) {
+	var i, j, val,
+		escaped, escapedTooltip,
+		selection = false,
+		urlConfig = config.urlConfig,
+		input, label, select, option;
+
+	for ( i = 0; i < urlConfig.length; i++ ) {
+		// Options can be either strings or objects with nonempty "id" properties
+		val = config.urlConfig[ i ];
+		if ( typeof val === "string" ) {
+			val = {
+				id: val,
+				label: val
+			};
+		}
+		escaped = escapeText( val.id );
+		escapedTooltip = escapeText( val.tooltip );
+
+		if ( !val.value || typeof val.value === "string" ) {
+			// Create checkbox input
+			input = document.createElement( "input" );
+			input.id = "qunit-urlconfig-" + escaped;
+			input.name = escaped;
+			input.type = "checkbox";
+			if ( val.value ) {
+				input.value = escapeText( val.value );
+			}
+			if ( config[ val.id ] ) {
+				input.checked = true;
+			}
+			input.title = escapedTooltip;
+
+			// Create label
+			label = document.createElement( "label" );
+			label.setAttribute( "for", "qunit-urlconfig-" + escaped );
+			label.title = escapedTooltip;
+			label.textContent = val.label;
+
+			container.appendChild( input );
+			container.appendChild( label );
+		} else {
+			// Create label for select
+			label = document.createElement( "label" );
+			label.setAttribute( "for", "qunit-urlconfig-" + escaped );
+			label.title = escapedTooltip;
+			label.textContent = val.label + ": ";
+
+			// Create select
+			select = document.createElement( "select" );
+			select.id = "qunit-urlconfig-" + escaped;
+			select.name = escaped;
+			select.title = escapedTooltip;
+
+			// Add empty option
+			option = document.createElement( "option" );
+			select.appendChild( option );
+
+			if ( QUnit.is( "array", val.value ) ) {
+				for ( j = 0; j < val.value.length; j++ ) {
+					option = document.createElement( "option" );
+					option.value = escapeText( val.value[ j ] );
+					option.textContent = escapeText( val.value[ j ] );
+					if ( config[ val.id ] === val.value[ j ] ) {
+						option.selected = true;
+						selection = true;
+					}
+					select.appendChild( option );
+				}
+			} else {
+				for ( j in val.value ) {
+					if ( hasOwn.call( val.value, j ) ) {
+						option = document.createElement( "option" );
+						option.value = escapeText( j );
+						option.textContent = escapeText( val.value[ j ] );
+						if ( config[ val.id ] === j ) {
+							option.selected = true;
+							selection = true;
+						}
+						select.appendChild( option );
+					}
+				}
+			}
+
+			if ( !selection && typeof config[ val.id ] === "string" ) {
+				option = document.createElement( "option" );
+				option.value = escapeText( config[ val.id ] );
+				option.textContent = escapeText( config[ val.id ] );
+				option.selected = true;
+				select.appendChild( option );
+			}
+
+			container.appendChild( label );
+			container.appendChild( select );
+		}
+	}
+}
+
 function toolbarUrlConfigContainer() {
 	var urlConfigContainer = document.createElement( "span" );
 
-	urlConfigContainer.innerHTML = getUrlConfigHtml();
+	// Use safe DOM manipulation instead of innerHTML to prevent XSS
+	buildUrlConfigDOM( urlConfigContainer );
 	addClass( urlConfigContainer, "qunit-url-config" );
 
 	// For oldIE support:
