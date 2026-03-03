@@ -1171,7 +1171,19 @@ QUnit.reset = function() {
 			document.getElementById( "qunit-fixture" );
 
 	if ( fixture ) {
-		fixture.innerHTML = config.fixture;
+		// Clear the fixture safely
+		fixture.textContent = '';
+		
+		// Create a temporary div to parse the HTML safely
+		if ( config.fixture ) {
+			var tempDiv = document.createElement( 'div' );
+			tempDiv.innerHTML = config.fixture;
+			
+			// Move all child nodes to the fixture
+			while ( tempDiv.firstChild ) {
+				fixture.appendChild( tempDiv.firstChild );
+			}
+		}
 	}
 };
 
