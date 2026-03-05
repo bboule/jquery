@@ -2683,41 +2683,64 @@ function toolbarLooseFilter() {
 	return filter;
 }
 
-function toolbarModuleFilterHtml() {
-	var i,
-		moduleFilterHtml = "";
+function toolbarModuleFilterElements() {
+	var i, label, select, option, elements = [];
 
 	if ( !modulesList.length ) {
 		return false;
 	}
 
-	moduleFilterHtml += "<label for='qunit-modulefilter'>Module: </label>" +
-		"<select id='qunit-modulefilter' name='modulefilter'><option value='' " +
-		( QUnit.urlParams.module === undefined ? "selected='selected'" : "" ) +
-		">< All Modules ></option>";
+	// Create label element
+	label = document.createElement( "label" );
+	label.setAttribute( "for", "qunit-modulefilter" );
+	label.appendChild( document.createTextNode( "Module: " ) );
+	elements.push( label );
 
-	for ( i = 0; i < modulesList.length; i++ ) {
-		moduleFilterHtml += "<option value='" +
-			escapeText( encodeURIComponent( modulesList[ i ] ) ) + "' " +
-			( QUnit.urlParams.module === modulesList[ i ] ? "selected='selected'" : "" ) +
-			">" + escapeText( modulesList[ i ] ) + "</option>";
+	// Create select element
+	select = document.createElement( "select" );
+	select.setAttribute( "id", "qunit-modulefilter" );
+	select.setAttribute( "name", "modulefilter" );
+
+	// Create "All Modules" option
+	option = document.createElement( "option" );
+	option.setAttribute( "value", "" );
+	if ( QUnit.urlParams.module === undefined ) {
+		option.setAttribute( "selected", "selected" );
 	}
-	moduleFilterHtml += "</select>";
+	option.appendChild( document.createTextNode( "< All Modules >" ) );
+	select.appendChild( option );
 
-	return moduleFilterHtml;
+	// Create options for each module
+	for ( i = 0; i < modulesList.length; i++ ) {
+		option = document.createElement( "option" );
+		option.setAttribute( "value", encodeURIComponent( modulesList[ i ] ) );
+		if ( QUnit.urlParams.module === modulesList[ i ] ) {
+			option.setAttribute( "selected", "selected" );
+		}
+		option.appendChild( document.createTextNode( modulesList[ i ] ) );
+		select.appendChild( option );
+	}
+
+	elements.push( select );
+	return elements;
 }
 
 function toolbarModuleFilter() {
 	var toolbar = id( "qunit-testrunner-toolbar" ),
 		moduleFilter = document.createElement( "span" ),
-		moduleFilterHtml = toolbarModuleFilterHtml();
+		moduleFilterElements = toolbarModuleFilterElements();
 
-	if ( !toolbar || !moduleFilterHtml ) {
+	if ( !toolbar || !moduleFilterElements ) {
 		return false;
 	}
 
 	moduleFilter.setAttribute( "id", "qunit-modulefilter-container" );
-	moduleFilter.innerHTML = moduleFilterHtml;
+	
+	// Safely append DOM elements instead of using innerHTML
+	var i;
+	for ( i = 0; i < moduleFilterElements.length; i++ ) {
+		moduleFilter.appendChild( moduleFilterElements[i] );
+	}
 
 	addEvent( moduleFilter.lastChild, "change", applyUrlParams );
 
