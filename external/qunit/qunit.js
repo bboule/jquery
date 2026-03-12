@@ -1128,7 +1128,19 @@ Test.prototype = {
 	},
 
 	regexFilter: function( exclude, pattern, flags, fullName ) {
-		var regex = new RegExp( pattern, flags );
+		// Validate flags to prevent ReDoS attacks - only allow 'i' flag or empty string
+		if ( flags !== "" && flags !== "i" ) {
+			flags = "";
+		}
+		
+		var regex;
+		try {
+			regex = new RegExp( pattern, flags );
+		} catch ( e ) {
+			// If pattern is invalid, treat as no match
+			return exclude;
+		}
+		
 		var match = regex.test( fullName );
 
 		return match !== exclude;
