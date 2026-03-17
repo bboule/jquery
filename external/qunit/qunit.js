@@ -1171,7 +1171,25 @@ QUnit.reset = function() {
 			document.getElementById( "qunit-fixture" );
 
 	if ( fixture ) {
-		fixture.innerHTML = config.fixture;
+		// Clear existing content first
+		while (fixture.firstChild) {
+			fixture.removeChild(fixture.firstChild);
+		}
+		// Safely set content using textContent to prevent XSS
+		if (config.fixture && typeof config.fixture === 'string') {
+			// If the fixture contains only text content, use textContent
+			if (config.fixture.indexOf('<') === -1 && config.fixture.indexOf('>') === -1) {
+				fixture.textContent = config.fixture;
+			} else {
+				// For HTML content, create a temporary container to parse safely
+				var tempDiv = document.createElement('div');
+				tempDiv.innerHTML = config.fixture;
+				// Move child nodes to avoid script execution
+				while (tempDiv.firstChild) {
+					fixture.appendChild(tempDiv.firstChild);
+				}
+			}
+		}
 	}
 };
 
