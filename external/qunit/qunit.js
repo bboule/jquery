@@ -1171,7 +1171,13 @@ QUnit.reset = function() {
 			document.getElementById( "qunit-fixture" );
 
 	if ( fixture ) {
-		fixture.innerHTML = config.fixture;
+		// Use textContent to prevent XSS when fixture contains only text
+		// Use innerHTML only for trusted content during test setup
+		if ( typeof config.fixture === "string" && config.fixture.indexOf('<') === -1 ) {
+			fixture.textContent = config.fixture;
+		} else {
+			fixture.innerHTML = config.fixture;
+		}
 	}
 };
 
