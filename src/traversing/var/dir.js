@@ -8,6 +8,11 @@ return function( elem, dir, until ) {
 	var matched = [],
 		truncate = until !== undefined;
 
+	// Validate dir parameter to prevent prototype pollution
+	if ( dir !== "parentNode" && dir !== "nextSibling" && dir !== "previousSibling" ) {
+		return matched;
+	}
+
 	while ( ( elem = elem[ dir ] ) && elem.nodeType !== 9 ) {
 		if ( elem.nodeType === 1 ) {
 			if ( truncate && jQuery( elem ).is( until ) ) {

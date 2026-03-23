@@ -105,6 +105,10 @@ jQuery.fn.extend( {
 } );
 
 function sibling( cur, dir ) {
+	// Validate dir parameter to prevent prototype pollution
+	if ( dir !== "nextSibling" && dir !== "previousSibling" ) {
+		return null;
+	}
 	while ( ( cur = cur[ dir ] ) && cur.nodeType !== 1 ) {}
 	return cur;
 }
