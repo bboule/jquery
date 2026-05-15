@@ -2137,7 +2137,7 @@ var requirejs, require, define;
      */
     req.exec = function (text) {
         /*jslint evil: true */
-        return eval(text);
+        return (new Function(text))();
     };
 
     //Set up with config info.
